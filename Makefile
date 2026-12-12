@@ -8,13 +8,15 @@ VERILATOR ?= verilator
 RTL := rtl/sm83_pkg.sv rtl/sm83_daa.sv rtl/sm83_alu.sv
 VFLAGS := -Wall
 REG_RTL := rtl/sm83_pkg.sv rtl/sm83_regfile.sv
+DEC_RTL := rtl/sm83_pkg.sv rtl/sm83_decoder.sv
 
 .PHONY: lint test
 lint:
 	$(VERILATOR) $(VFLAGS) --lint-only --top-module sm83_alu $(RTL)
 	$(VERILATOR) $(VFLAGS) --lint-only --top-module sm83_regfile $(REG_RTL)
+	$(VERILATOR) $(VFLAGS) --lint-only --top-module sm83_decoder $(DEC_RTL)
 
-test: test-regfile test-alu
+test: test-regfile test-alu test-decoder
 
 test-alu: obj_dir/Vsm83_alu
 	./$<
@@ -32,3 +34,12 @@ obj_dir/reg%/Vsm83_regfile: $(REG_RTL) tb/test_regfile.cpp tb/regfile_ref.hpp Ma
 	+$(VERILATOR) $(VFLAGS) --top-module sm83_regfile --Mdir $(@D) \
 		"-GSKIP_BOOT=1'b$*" -CFLAGS "-DTEST_SKIP_BOOT=$*" \
 		--cc --exe --build $(REG_RTL) $(abspath tb/test_regfile.cpp)
+
+.PHONY: test-decoder
+test-decoder: obj_dir/decoder/Vsm83_decoder
+	python3 tb/test_decoder.py $<
+
+obj_dir/decoder/Vsm83_decoder: $(DEC_RTL) tb/test_decoder.cpp Makefile
+	mkdir -p $(@D)
+	+$(VERILATOR) $(VFLAGS) --top-module sm83_decoder --Mdir $(@D) \
+		--cc --exe --build $(DEC_RTL) $(abspath tb/test_decoder.cpp)
