@@ -128,3 +128,24 @@ test-display: build/test_display
 build/test_display: tb/test_display.cpp sim/display.hpp Makefile
 	mkdir -p build
 	$(CXX) -std=c++17 -Wall -Wextra -Isim $(SDL_FLAGS) $< $(SDL_LIBS) -o $@
+
+MMU_RTL := rtl/dmg_video.sv rtl/dmg_mmu.sv
+.PHONY: lint-mmu test-mmu
+lint: lint-mmu
+test: test-mmu
+lint-mmu:
+	$(VERILATOR) $(VFLAGS) --lint-only --top-module dmg_mmu $(MMU_RTL)
+test-mmu: obj_dir/mmu/Vdmg_mmu
+	./$<
+obj_dir/mmu/Vdmg_mmu: $(MMU_RTL) tb/test_mmu.cpp Makefile
+	mkdir -p $(@D)
+	+$(VERILATOR) $(VFLAGS) --assert --top-module dmg_mmu --Mdir $(@D) \
+		--cc --exe --build $(MMU_RTL) $(abspath tb/test_mmu.cpp)
+
+.PHONY: test-cart
+test: test-cart
+test-cart: build/test_cart
+	$<
+build/test_cart: tb/test_cart.cpp sim/cartridge.hpp Makefile
+	mkdir -p build
+	$(CXX) -std=c++17 -Wall -Wextra -Isim $< -o $@
