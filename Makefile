@@ -56,3 +56,16 @@ obj_dir/bus/Vsm83_bus: $(BUS_RTL) tb/test_bus.cpp Makefile
 	mkdir -p $(@D)
 	+$(VERILATOR) $(VFLAGS) --top-module sm83_bus --Mdir $(@D) \
 		--cc --exe --build $(BUS_RTL) $(abspath tb/test_bus.cpp)
+
+SEQUENCER_RTL := rtl/sm83_pkg.sv rtl/sm83_sequencer.sv
+.PHONY: lint-sequencer test-sequencer
+lint: lint-sequencer
+test: test-sequencer
+lint-sequencer:
+	$(VERILATOR) $(VFLAGS) --lint-only --top-module sm83_sequencer $(SEQUENCER_RTL)
+test-sequencer: obj_dir/sequencer/Vsm83_sequencer
+	./$<
+obj_dir/sequencer/Vsm83_sequencer: $(SEQUENCER_RTL) tb/test_sequencer.cpp Makefile
+	mkdir -p $(@D)
+	+$(VERILATOR) $(VFLAGS) --top-module sm83_sequencer --Mdir $(@D) \
+		--cc --exe --build $(SEQUENCER_RTL) $(abspath tb/test_sequencer.cpp)
