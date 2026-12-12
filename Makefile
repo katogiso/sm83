@@ -82,3 +82,16 @@ obj_dir/irq/Vsm83_irq: $(IRQ_RTL) tb/test_irq.cpp Makefile
 	mkdir -p $(@D)
 	+$(VERILATOR) $(VFLAGS) --top-module sm83_irq --Mdir $(@D) \
 		--cc --exe --build $(IRQ_RTL) $(abspath tb/test_irq.cpp)
+
+CPU_RTL := rtl/sm83_pkg.sv $(filter-out rtl/sm83_pkg.sv,$(wildcard rtl/sm83*.sv))
+.PHONY: lint-cpu test-cpu
+lint: lint-cpu
+test: test-cpu
+lint-cpu:
+	$(VERILATOR) $(VFLAGS) --lint-only --top-module sm83 $(CPU_RTL)
+test-cpu: obj_dir/cpu/Vcpu_top
+	python3 tb/cpu_vectors.py | ./$<
+obj_dir/cpu/Vcpu_top: $(CPU_RTL) tb/cpu_top.sv tb/test_cpu.cpp tb/cpu.hpp tb/reference.hpp Makefile
+	mkdir -p $(@D)
+	+$(VERILATOR) $(VFLAGS) --assert --top-module cpu_top --Mdir $(@D) \
+		--cc --exe --build $(CPU_RTL) tb/cpu_top.sv $(abspath tb/test_cpu.cpp)

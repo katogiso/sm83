@@ -35,6 +35,7 @@ public:
     void tick(const Input& in) {
         dut.clk_i = 0;
         dut.rst_i = in.reset;
+        dut.hl_step_i = dut.hl_dec_i = 0;
         dut.ce_t_i = in.ce;
         dut.checksum_zero_i = in.checksum;
         dut.write_i = in.write;

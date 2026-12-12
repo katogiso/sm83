@@ -9,6 +9,7 @@ module sm83_regfile import sm83_pkg::*; #(
   input  reg8_t byte_sel_i,
   input  pair_t pair_sel_i,
   input  addr_t data_i,         // low byte for WRITE_BYTE
+  input  logic hl_step_i, hl_dec_i,
   input  logic flags_we_i, sp_we_i, pc_we_i,
   input  flags_t flags_i,
   input  addr_t sp_i, pc_i,
@@ -46,6 +47,7 @@ module sm83_regfile import sm83_pkg::*; #(
       if (sp_we_i) sp_o <= sp_i;
       if (flags_we_i) f <= flags_i;
 
+      if (hl_step_i) hl_o <= hl_dec_i ? hl_o - 16'd1 : hl_o + 16'd1;
       case (write_i)
         WRITE_BYTE: case (byte_sel_i)
           REG_B: bc_o[15:8] <= data_i[7:0];
