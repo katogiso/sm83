@@ -43,3 +43,16 @@ obj_dir/decoder/Vsm83_decoder: $(DEC_RTL) tb/test_decoder.cpp Makefile
 	mkdir -p $(@D)
 	+$(VERILATOR) $(VFLAGS) --top-module sm83_decoder --Mdir $(@D) \
 		--cc --exe --build $(DEC_RTL) $(abspath tb/test_decoder.cpp)
+
+BUS_RTL := rtl/sm83_pkg.sv rtl/sm83_bus.sv
+.PHONY: lint-bus test-bus
+lint: lint-bus
+test: test-bus
+lint-bus:
+	$(VERILATOR) $(VFLAGS) --lint-only --top-module sm83_bus $(BUS_RTL)
+test-bus: obj_dir/bus/Vsm83_bus
+	./$<
+obj_dir/bus/Vsm83_bus: $(BUS_RTL) tb/test_bus.cpp Makefile
+	mkdir -p $(@D)
+	+$(VERILATOR) $(VFLAGS) --top-module sm83_bus --Mdir $(@D) \
+		--cc --exe --build $(BUS_RTL) $(abspath tb/test_bus.cpp)
