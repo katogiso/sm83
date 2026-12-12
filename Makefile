@@ -6,14 +6,29 @@ check:
 
 VERILATOR ?= verilator
 RTL := rtl/sm83_pkg.sv rtl/sm83_daa.sv rtl/sm83_alu.sv
-VFLAGS := -Wall --top-module sm83_alu
+VFLAGS := -Wall
+REG_RTL := rtl/sm83_pkg.sv rtl/sm83_regfile.sv
 
 .PHONY: lint test
 lint:
-	$(VERILATOR) $(VFLAGS) --lint-only $(RTL)
+	$(VERILATOR) $(VFLAGS) --lint-only --top-module sm83_alu $(RTL)
+	$(VERILATOR) $(VFLAGS) --lint-only --top-module sm83_regfile $(REG_RTL)
 
-test: obj_dir/Vsm83_alu
+test: test-regfile test-alu
+
+test-alu: obj_dir/Vsm83_alu
 	./$<
 
 obj_dir/Vsm83_alu: $(RTL) tb/test.cpp tb/reference.hpp Makefile
-	$(VERILATOR) $(VFLAGS) --cc --exe --build $(RTL) tb/test.cpp
+	+$(VERILATOR) $(VFLAGS) --top-module sm83_alu --cc --exe --build $(RTL) tb/test.cpp
+
+.PHONY: test-alu test-regfile
+test-regfile: obj_dir/reg0/Vsm83_regfile obj_dir/reg1/Vsm83_regfile
+	./obj_dir/reg0/Vsm83_regfile
+	./obj_dir/reg1/Vsm83_regfile
+
+obj_dir/reg%/Vsm83_regfile: $(REG_RTL) tb/test_regfile.cpp tb/regfile_ref.hpp Makefile
+	mkdir -p $(@D)
+	+$(VERILATOR) $(VFLAGS) --top-module sm83_regfile --Mdir $(@D) \
+		"-GSKIP_BOOT=1'b$*" -CFLAGS "-DTEST_SKIP_BOOT=$*" \
+		--cc --exe --build $(REG_RTL) $(abspath tb/test_regfile.cpp)
