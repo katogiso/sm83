@@ -8,6 +8,9 @@ module dmg_mmu (
   output logic [4:0] pending_o,
   output logic wake_o,
   output logic [15:0] cart_addr_o,
+  output logic [7:0] x_o, y_o,
+  output logic [1:0] shade_o,
+  output logic valid_o, lcd_o,
   output logic cart_wr_o
 );
   logic [7:0] wram [0:8191];
@@ -19,6 +22,7 @@ module dmg_mmu (
   logic [15:0] divider, div_next;
   logic [2:0] tac, tac_next, reload;
   logic [12:0] serial_count;
+  logic vblank;
   logic run, timer_fall, is_work, is_high, cart;
   assign run = ce_t_i && !stopped_i;
   assign cart = addr_i < 16'h8000 || addr_i[15:13] == 3'b101;
@@ -29,7 +33,8 @@ module dmg_mmu (
   assign pending_o = ie[4:0] & requests;
 
   dmg_video video (
-    .clk_i, .rst_i, .ce_t_i(run), .addr_i, .data_i(wdata_i), .wr_i, .read_o(video_data)
+    .clk_i, .rst_i, .ce_t_i(run), .addr_i, .data_i(wdata_i), .wr_i, .read_o(video_data),
+    .x_o, .y_o, .shade_o, .valid_o, .lcd_o, .vblank_o(vblank)
   );
 
   assign lines = ~((select_keys[0] ? 4'b0 : keys_i[3:0]) |
@@ -50,7 +55,7 @@ module dmg_mmu (
   assign tac_next = wr_i && addr_i == 16'hff07 ? wdata_i[2:0] : tac;
   assign timer_fall = timer_bit(tac, divider) && !timer_bit(tac_next, div_next);
   assign events = {wake_o, !stopped_i && serial_count == 1,
-                   !stopped_i && reload == 1, 2'b00};
+                   !stopped_i && reload == 1, 1'b0, !stopped_i && vblank};
 
   always_comb begin
     if (cart) read_data = cart_data_i;

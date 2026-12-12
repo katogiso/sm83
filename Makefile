@@ -149,3 +149,20 @@ test-cart: build/test_cart
 build/test_cart: tb/test_cart.cpp sim/cartridge.hpp Makefile
 	mkdir -p build
 	$(CXX) -std=c++17 -Wall -Wextra -Isim $< -o $@
+
+DMG_RTL := $(CPU_RTL) $(MMU_RTL) rtl/dmg.sv
+.PHONY: sim lint-dmg
+lint: lint-dmg
+lint-dmg:
+	$(VERILATOR) $(VFLAGS) --lint-only --top-module dmg $(DMG_RTL)
+sim: build/dmg_sim
+build/dmg_sim: $(DMG_RTL) sim/main.cpp sim/cartridge.hpp sim/display.hpp Makefile
+	mkdir -p build obj_dir/dmg
+	+$(VERILATOR) $(VFLAGS) --assert --top-module dmg --Mdir obj_dir/dmg \
+		-CFLAGS "-std=c++17 $(SDL_FLAGS)" -LDFLAGS "$(SDL_LIBS)" \
+		--cc --exe --build $(DMG_RTL) $(abspath sim/main.cpp) -o $(abspath $@)
+
+.PHONY: test-screen
+test: test-screen
+test-screen: sim
+	python3 tb/test_screen.py
