@@ -111,3 +111,20 @@ obj_dir/rom/Vcpu_top: $(CPU_RTL) tb/cpu_top.sv tb/rom.cpp tb/cpu.hpp Makefile
 	mkdir -p $(@D)
 	+$(VERILATOR) $(VFLAGS) --assert --top-module cpu_top --Mdir $(@D) \
 		--cc --exe --build $(CPU_RTL) tb/cpu_top.sv $(abspath tb/rom.cpp)
+
+# Prefer the system SDK. A locally extracted Ubuntu SDK also works.
+ifneq ($(wildcard build/sdl/usr/include/SDL2/SDL.h),)
+SDL_FLAGS := -I$(CURDIR)/build/sdl/usr/include/SDL2 -I$(CURDIR)/build/sdl/usr/include/$(shell $(CXX) -dumpmachine)
+SDL_LIBS := -l:libSDL2-2.0.so.0
+else
+SDL_FLAGS = $(shell sdl2-config --cflags)
+SDL_LIBS = $(shell sdl2-config --libs)
+endif
+
+.PHONY: test-display
+test: test-display
+test-display: build/test_display
+	SDL_VIDEODRIVER=dummy $<
+build/test_display: tb/test_display.cpp sim/display.hpp Makefile
+	mkdir -p build
+	$(CXX) -std=c++17 -Wall -Wextra -Isim $(SDL_FLAGS) $< $(SDL_LIBS) -o $@
