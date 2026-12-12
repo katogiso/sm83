@@ -66,5 +66,49 @@ int main() {
     d.stopped_i=1; b.tick(); d.keys_i=0x10; d.eval();
     CHECK(d.wake_o);
     d.stopped_i=0; b.tick(); CHECK(b.read(0xff04)==0);
+    // An OAM DMA owns the external bus for 160 M, but HRAM stays accessible.
+    b.write(0xff40,0);
+    for (int i=0;i<160;++i) b.write(0xc000+i,i^0x5a);
+    b.write(0xff46,0xc0);
+    CHECK(b.read(0xc000)==255);
+    b.write(0xc000,0);
+    b.write(0xff80,42);
+    CHECK(b.read(0xff80)==42);
+    d.ce_t_i=0;
+    for (int i=0;i<12;++i) b.tick();
+    d.ce_t_i=1;
+    for (int i=4;i<639;++i) b.tick();
+    CHECK(b.read(0xc000)==255);
+    CHECK(b.read(0xc000)==0x5a);
+    for (int i=0;i<160;++i) CHECK(b.read(0xfe00+i)==(i^0x5a));
+    b.write(0x8000,0x93);
+    b.write(0xff46,0xc0);
+    for (int i=0;i<40;++i) b.tick();
+    b.write(0xff46,0x80);
+    for (int i=0;i<640;++i) b.tick();
+    CHECK(b.read(0xfe00)==0x93);
+
+    // STAT is a rising edge of the combined line, not a request on every dot.
+    b.write(0xff0f,0); b.write(0xff45,1); b.write(0xff41,0x60);
+    b.write(0xff40,0x91);
+    CHECK((b.read(0xff41)&3)==2 && d.pending_o==2);
+    b.write(0xff0f,0);
+    CHECK(b.read(0xfe00)==255 && d.pending_o==0);
+    for (int i=3;i<80;++i) b.tick();
+    CHECK((b.read(0xff41)&3)==3);
+    CHECK(b.read(0x8000)==255);
+    b.write(0x8000,0);
+    for (int i=83;i<252;++i) b.tick();
+    CHECK((b.read(0xff41)&3)==0 && b.read(0x8000)==0x93);
+    for (int i=254;i<456;++i) b.tick();
+    CHECK((b.read(0xff41)&7)==6 && d.pending_o==2);
+    b.write(0xff0f,0);
+    for (int i=2;i<456;++i) b.tick();
+    CHECK(!d.pending_o);
+    for (int i=2*456;i<144*456;++i) b.tick();
+    CHECK((b.read(0xff41)&3)==1 && b.read(0xff44)==144 && (d.pending_o&1));
+    for (int i=2;i<4560;++i) b.tick();
+    CHECK(b.read(0xff44)==0);
+    std::puts("PASS DMA 640T, restart, STAT, LY, access windows and VBlank");
     std::puts("PASS MMU, joypad, timer, serial, interrupt flags");
 }

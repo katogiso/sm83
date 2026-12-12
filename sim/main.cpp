@@ -23,11 +23,14 @@ int main(int argc, char** argv) try {
         else if (option == "--headless") SDL_setenv("SDL_VIDEODRIVER","dummy",1);
         else throw std::runtime_error("Unknown or incomplete option: "+option);
     }
+    if (!limit && (bmp || std::string(SDL_getenv("SDL_VIDEODRIVER") ?
+                                    SDL_getenv("SDL_VIDEODRIVER") : "") == "dummy"))
+        throw std::runtime_error("Use --frames N for headless runs or captures");
     std::ifstream file(argv[1],std::ios::binary);
     if (!file) throw std::runtime_error("Cannot open ROM");
     Cartridge cart(file);
     Display display;
-    Frame frame{};
+    Frame frame{}, drawing{};
     Vdmg core;
     core.clk_i = 0; core.rst_i = 1; core.ce_t_i = 1;
     core.checksum_zero_i = cart.checksum_zero();
@@ -52,7 +55,11 @@ int main(int argc, char** argv) try {
             core.cart_data_i = cart.read(core.cart_addr_o);
             if (core.cart_wr_o) cart.write(core.cart_addr_o,core.cart_data_o);
             if (core.locked_o) throw std::runtime_error("CPU entered LOCK");
-            if (core.valid_o) frame[core.y_o*width+core.x_o] = core.shade_o;
+            if (core.valid_o) {
+                drawing[core.y_o*width+core.x_o] = core.shade_o;
+                // The LCD may have restarted mid-host-frame. Present complete scans.
+                if (core.y_o == height-1 && core.x_o == width-1) frame = drawing;
+            }
             core.clk_i = 1; core.eval();
         }
         if (!core.lcd_o) frame.fill(0);
