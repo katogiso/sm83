@@ -95,3 +95,19 @@ obj_dir/cpu/Vcpu_top: $(CPU_RTL) tb/cpu_top.sv tb/test_cpu.cpp tb/cpu.hpp tb/ref
 	mkdir -p $(@D)
 	+$(VERILATOR) $(VFLAGS) --assert --top-module cpu_top --Mdir $(@D) \
 		--cc --exe --build $(CPU_RTL) tb/cpu_top.sv $(abspath tb/test_cpu.cpp)
+
+ROM_DIR := build/roms
+MTS := $(ROM_DIR)/mts-20240926-1737-443f6e1/acceptance
+MOONEYE := ei_sequence ei_timing rapid_di_ei di_timing-GS halt_ime0_ei \
+	halt_ime0_nointr_timing halt_ime1_timing halt_ime1_timing2-GS intr_timing reti_intr_timing
+.PHONY: test-rom fetch-roms
+fetch-roms:
+	python3 tb/rom_files.py --fetch
+test-rom: obj_dir/rom/Vcpu_top
+	python3 tb/rom_files.py
+	$< $(ROM_DIR)/cpu_instrs.gb $(ROM_DIR)/instr_timing.gb $(addprefix $(MTS)/,$(addsuffix .gb,$(MOONEYE)))
+
+obj_dir/rom/Vcpu_top: $(CPU_RTL) tb/cpu_top.sv tb/rom.cpp tb/cpu.hpp Makefile
+	mkdir -p $(@D)
+	+$(VERILATOR) $(VFLAGS) --assert --top-module cpu_top --Mdir $(@D) \
+		--cc --exe --build $(CPU_RTL) tb/cpu_top.sv $(abspath tb/rom.cpp)
