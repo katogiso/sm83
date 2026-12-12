@@ -69,3 +69,16 @@ obj_dir/sequencer/Vsm83_sequencer: $(SEQUENCER_RTL) tb/test_sequencer.cpp Makefi
 	mkdir -p $(@D)
 	+$(VERILATOR) $(VFLAGS) --top-module sm83_sequencer --Mdir $(@D) \
 		--cc --exe --build $(SEQUENCER_RTL) $(abspath tb/test_sequencer.cpp)
+
+IRQ_RTL := rtl/sm83_pkg.sv rtl/sm83_irq.sv
+.PHONY: lint-irq test-irq
+lint: lint-irq
+test: test-irq
+lint-irq:
+	$(VERILATOR) $(VFLAGS) --lint-only --top-module sm83_irq $(IRQ_RTL)
+test-irq: obj_dir/irq/Vsm83_irq
+	./$<
+obj_dir/irq/Vsm83_irq: $(IRQ_RTL) tb/test_irq.cpp Makefile
+	mkdir -p $(@D)
+	+$(VERILATOR) $(VFLAGS) --top-module sm83_irq --Mdir $(@D) \
+		--cc --exe --build $(IRQ_RTL) $(abspath tb/test_irq.cpp)
