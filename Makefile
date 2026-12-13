@@ -166,3 +166,9 @@ build/dmg_sim: $(DMG_RTL) sim/main.cpp sim/cartridge.hpp sim/display.hpp Makefil
 test: test-screen
 test-screen: sim
 	python3 tb/test_screen.py
+
+.PHONY: fetch-game test-game
+fetch-game:
+	python3 tb/test_game.py --fetch
+test-game: sim
+	python3 -B tb/test_game.py $(if $(GAMBATTE),--gambatte "$(GAMBATTE)")
