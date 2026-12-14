@@ -1,7 +1,7 @@
 #include "Vsm83_decoder.h"
 #include <cstdio>
 
-// Export the DUT's numeric outputs. The CSV oracle lives in test_decoder.py.
+// Export the DUT's numeric outputs. The CSV oracle lives in opcodes.cpp.
 int main() {
     Vsm83_decoder dut;
     for (int page = 0; page < 2; ++page) {

@@ -1,6 +1,6 @@
 .PHONY: check
-check:
-	python3 check.py
+check: build/opcodes
+	build/opcodes check
 	verilator --version
 	g++ --version
 
@@ -18,7 +18,7 @@ lint:
 	$(VERILATOR) $(VFLAGS) --lint-only --top-module sm83_regfile $(REG_RTL)
 	$(VERILATOR) $(VFLAGS) --lint-only --top-module sm83_decoder $(DEC_RTL)
 
-test: test-regfile test-alu test-decoder
+test: test-table test-regfile test-alu test-decoder
 
 test-alu: obj_dir/Vsm83_alu
 	./$<
@@ -38,8 +38,9 @@ obj_dir/reg%/Vsm83_regfile: $(REG_RTL) tb/test_regfile.cpp tb/regfile_ref.hpp Ma
 		$(VBUILD) $(REG_RTL) $(abspath tb/test_regfile.cpp)
 
 .PHONY: test-decoder
-test-decoder: obj_dir/decoder/Vsm83_decoder
-	python3 tb/test_decoder.py $<
+test-decoder: obj_dir/decoder/Vsm83_decoder build/opcodes
+	./$< > build/decoder.txt
+	build/opcodes decoder < build/decoder.txt
 
 obj_dir/decoder/Vsm83_decoder: $(DEC_RTL) tb/test_decoder.cpp Makefile
 	mkdir -p $(@D)
@@ -91,8 +92,9 @@ lint: lint-cpu
 test: test-cpu
 lint-cpu:
 	$(VERILATOR) $(VFLAGS) --lint-only --top-module sm83 $(CPU_RTL)
-test-cpu: obj_dir/cpu/Vcpu_top
-	python3 tb/cpu_vectors.py | ./$<
+test-cpu: obj_dir/cpu/Vcpu_top build/opcodes
+	build/opcodes vectors > build/cpu-vectors.txt
+	./$< < build/cpu-vectors.txt
 obj_dir/cpu/Vcpu_top: $(CPU_RTL) tb/cpu_top.sv tb/test_cpu.cpp tb/cpu.hpp tb/reference.hpp Makefile
 	mkdir -p $(@D)
 	+$(VERILATOR) $(VFLAGS) --assert --top-module cpu_top --Mdir $(@D) \
@@ -174,3 +176,12 @@ fetch-game:
 	python3 tb/test_game.py --fetch
 test-game: sim
 	python3 -B tb/test_game.py $(if $(GAMBATTE),--gambatte "$(GAMBATTE)")
+
+HOST_CXXFLAGS := -std=c++17 -Wall -Wextra -O2
+build/opcodes: tb/opcodes.cpp Makefile
+	mkdir -p build
+	$(CXX) $(HOST_CXXFLAGS) $< -o $@
+
+.PHONY: test-table
+test-table: build/opcodes
+	sh tb/test_table.sh
