@@ -5,6 +5,7 @@
 ## リポジトリに含めた資料
 
 - [gbdev/gb-opcodes](https://github.com/gbdev/gb-opcodes) の [Opcodes.json](https://gbdev.io/gb-opcodes/Opcodes.json) は [CC0 1.0](https://github.com/gbdev/gb-opcodes/blob/master/LICENSE) です。[命令表](docs/sm83.csv)と[仕様書](docs/SM83.html)の命令名、オペランド、長さ、フラグ、T数の基礎データに使用しました。Mサイクルの操作列は本設計で追加しています。
+- READMEの[実行画面](docs/images/2048-gb.png)は、[2048-gb](https://github.com/wyattferguson/2048-gb)（© 2025 Wyatt Ferguson、[MIT](docs/licenses/2048-gb.txt)）を本シミュレータで実行して撮影しました。
 - [Mooneyeのライセンス原文](docs/licenses/mooneye-test-suite.txt)と[2048-gbのライセンス原文](docs/licenses/2048-gb.txt)を収録しました。各ファイルの対象は下表の外部プロジェクトです。
 
 仕様書第08節には[Pan Docs](https://gbdev.io/pandocs/)、[RGBDS命令リファレンス](https://rgbds.gbdev.io/docs/gbz80.7)、[Game Boy Complete Technical Reference](https://gekkio.fi/files/gb-docs/gbctr.pdf) 等の参照先があります。リンク先の文書自体は同梱していません。

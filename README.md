@@ -2,6 +2,10 @@
 
 初代ゲームボーイ（DMG）の通常速度を対象とした、SystemVerilog製のSM83互換CPUです。CPU単体で命令とバス動作を検証できます。周辺回路を含む構成では、VerilatorでRTLを実行し、SDL2のウィンドウに160×144画素の画面を表示してキーボードで操作できます。
 
+![SM83シミュレータで2048-gbを6手進めた盤面。スコアは4。](docs/images/2048-gb.png)
+
+[2048-gb](https://github.com/wyattferguson/2048-gb) の実行画面（© 2025 Wyatt Ferguson、[MIT](docs/licenses/2048-gb.txt)）。[ゲームを起動する手順](#公開ゲームで試す)
+
 ## ビルド済みのシミュレータを使う
 
 **ゲームの実行にPythonは不要です。** `build/dmg_sim` があれば、SDL2などの実行時ライブラリと、利用権のあるROMを用意してリポジトリ直下から起動します。UbuntuのSDL2実行時パッケージは `libsdl2-2.0-0` です。

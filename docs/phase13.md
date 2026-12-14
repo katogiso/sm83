@@ -1,6 +1,6 @@
 # Phase 13 ゲームROM起動・互換性検証
 
-[Wyatt Ferguson 氏の 2048-gb](https://github.com/wyattferguson/2048-gb) を初代DMG通常速度、SKIP_BOOT=1で実行した。32KiBのROM専用カートリッジで、SHA-256 は `46f9ab6a5e9acb81c76e9c2c6526db1ed4e03b4fb6f36c23fb786e31f9659fc5`。試験には公開バイナリをそのまま使い、リポジトリにROMや画面データを含めない。
+[Wyatt Ferguson 氏の 2048-gb](https://github.com/wyattferguson/2048-gb) を初代DMG通常速度、SKIP_BOOT=1で実行した。32KiBのROM専用カートリッジで、SHA-256 は `46f9ab6a5e9acb81c76e9c2c6526db1ed4e03b4fb6f36c23fb786e31f9659fc5`。試験には公開バイナリをそのまま使い、ROMは同梱しない。READMEの[実行画面](images/2048-gb.png)は `make test-game` で出力した210フレーム目の `build/game.bmp` を最近傍補間で3倍に拡大したもの。
 
 ## 実行
 
