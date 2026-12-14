@@ -11,7 +11,7 @@
 
 ## 任意の検証用ROM
 
-ROMと配布アーカイブはGit管理外の `build/roms/` に取得します。配布物にこのディレクトリを含めないでください。ダウンロード先とハッシュは [tb/rom_files.py](tb/rom_files.py) と [tb/test_game.py](tb/test_game.py) にあります。ハッシュは試験データの同一性確認に使います。
+ROMと配布アーカイブはGit管理外の `build/roms/` に取得します。配布物にこのディレクトリを含めないでください。ダウンロード先とハッシュは [tb/rom_files.sh](tb/rom_files.sh) にあります。ハッシュは試験データの同一性確認に使います。
 
 | 対象 | 入手先と確認した条件 |
 |---|---|
@@ -25,7 +25,7 @@ MITの対象のコピーまたは重要な部分を配布するときは、著�
 
 - [Verilator](https://verilator.org/guide/latest/faq.html#will-verilator-output-remain-under-my-own-license-copyright) はRTLからC++モデルを生成します。検証したUbuntu版5.020のパッケージにはArtistic 2.0またはLGPL 3の記載があります。実行形式や生成物の再配布時は、含まれるランタイムやヘッダの条件も確認してください。
 - [SDL2](https://www.libsdl.org/license.php) はzlibライセンスです。Linuxのシミュレータは外部のSDL2を使用します。SDLのソースを配布する場合は元の通知を残し、改変版はその旨を明示してください。
-- [Gambatte libretro](https://github.com/libretro/gambatte-libretro) は任意の比較用エミュレータです。検証したUbuntu版libretro-gambatteの本体はGPL-2.0で、一部のファイルには別の条件があります。[比較用Pythonコード](tb/gambatte.py)が指定された共有ライブラリを動的に読み込みます。シミュレータ本体はGambatteをリンクしません。コアと比較コードを組み合わせて配布する場合は、GPLとの互換性、対応するソースの提供、各通知を別途確認してください。
+- [Gambatte libretro](https://github.com/libretro/gambatte-libretro) は任意の比較用エミュレータです。検証したUbuntu版libretro-gambatteの本体はGPL-2.0で、一部のファイルには別の条件があります。[比較用の独立した実行ファイル](tb/gambatte.cpp)が指定された共有ライブラリを動的に読み込みます。シミュレータ本体はGambatteをリンクしません。コアと比較コードを組み合わせて配布する場合は、GPLとの互換性、対応するソースの提供、各通知を別途確認してください。
 
 ## 確認範囲と配布前の注意
 

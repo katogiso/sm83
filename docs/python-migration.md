@@ -40,3 +40,17 @@
 ## 6. ゲーム試験とGambatte比較
 
 `tb/test_game.cpp` で入力生成と盤面の検査を行い、`tb/gambatte.cpp` が別プロセスで指定されたコアを読み込む。比較の有無の両方で合格した。210フレームの映像は各実装の旧版とバイト単位で一致し、入力とBMPのハッシュも一致した。タイトル、Start、6手を確認し、合体はSM83で1回、Gambatteで4回だった。映像を改変すると76フレーム目の座標(24,8)を報告して失敗し、存在しないコアの指定も拒否した。
+
+## 7. 旧スクリプトの削除と最終検証
+
+Pythonスクリプト7本を削除した。Ubuntu 24.04のツールを使い、Python実行ファイルを置かないchroot環境で、生成物のない状態から以下を実行した。SDL2ヘッダーと比較用コア、手順5で新規取得したROMと配布アーカイブを事前に配置し、Mooneyeの個別ROMは隔離環境内で展開した。
+
+```sh
+make -j8 check lint sim test
+make fetch-game fetch-roms
+make test-game
+make test-game GAMBATTE=/work/build/reference.so
+make -j8 test-rom
+```
+
+全コマンドが成功した。straceで子プロセスを含むexecveとexecveatを記録し、Pythonとverilator_includerの起動が0件であることを確認した。CPU入力、デコーダ出力、両実装のゲーム映像、基準に保存した画像とROMのハッシュ、外部CPU試験12本の終了時点とレジスタは手順1と一致した。Ubuntuのパッケージ導入時にはVerilatorの依存関係としてPython 3が入る。

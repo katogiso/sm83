@@ -11,7 +11,7 @@ make fetch-roms
 make test-rom
 ```
 
-[Blargg 配布元](https://github.com/retrio/gb-test-roms) の cpu_instrs と instr_timing、および [Mooneye 443f6e1](https://gekkio.fi/files/mooneye-test-suite/mts-20240926-1737-443f6e1/) を使用。tb/rom_files.py に取得先とSHA-256を固定し、実行前に照合する。
+[Blargg 配布元](https://github.com/retrio/gb-test-roms) の cpu_instrs と instr_timing、および [Mooneye 443f6e1](https://gekkio.fi/files/mooneye-test-suite/mts-20240926-1737-443f6e1/) を使用。tb/rom_files.sh に取得先とSHA-256を固定し、実行前に照合する。
 
 | ファイル | SHA-256 |
 |---|---|

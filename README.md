@@ -22,14 +22,14 @@ sudo apt install build-essential verilator libsdl2-dev
 make sim
 ```
 
-`make sim` はこのリポジトリのPythonスクリプトを使いません。ただし、Ubuntu版Verilator 5.020はPython 3に依存し、標準ビルドで `verilator_includer` をPythonで実行します。上のインストール手順では依存パッケージとして入ります。
+ビルドとテストを含め、Pythonやpipを実行する必要はありません。Verilatorの生成したC++ファイルを個別にコンパイルします。Ubuntu 24.04のVerilator 5.020パッケージはPython 3に依存するため、aptで導入するとPython 3もインストールされます。
 
 ## 公開ゲームで試す
 
-手元にROMがない場合は、別途 [2048-gb](https://github.com/wyattferguson/2048-gb) を取得できます。取得にはPython 3とcurlを使います。取得後は最後のコマンドだけで起動できます。
+手元にROMがない場合は、別途 [2048-gb](https://github.com/wyattferguson/2048-gb) を取得できます。取得にはcurlとsha256sumを使います。取得後は最後のコマンドだけで起動できます。
 
 ```sh
-sudo apt install python3 curl
+sudo apt install curl coreutils
 make fetch-game
 ./build/dmg_sim build/roms/2048.gb
 ```
@@ -47,7 +47,7 @@ make fetch-game
 
 ## 検証する
 
-`make check` は命令表の整合性とツールのバージョンを確認します。通常の回帰試験は外部ROMやディスプレイがなくても実行できます。以下のうち `make check` と `make test` ではPython 3の標準ライブラリを使います。pipでの追加インストールは不要です。
+`make check` は命令表の整合性とツールのバージョンを確認します。通常の回帰試験は外部ROMやディスプレイがなくても実行できます。命令表の異常系試験にはシェル、sed、grep、coreutilsを使います。
 
 ```sh
 make check
@@ -62,9 +62,9 @@ make test
 | Blargg 2本とMooneye 10本を簡易周辺モデルで実行 | `make fetch-roms` 後に `make test-rom` |
 | 2048の起動、入力、移動、合体をRTLの周辺回路込みで検証 | `make fetch-game` 後に `make test-game` |
 
-外部ROMの取得とハッシュ照合にもPython 3を使います。ROMは `build/roms/` に保存し、SHA-256を照合します。取得前に[第三者資料とライセンス](THIRD_PARTY_NOTICES.md)を確認してください。比較用のGambatteは任意です。[ゲーム互換性試験](docs/phase13.md)に設定方法があります。
+外部ROMには `sudo apt install curl coreutils tar xz-utils diffutils` でツールを用意します。通信するのは取得ターゲットだけです。ROMは `build/roms/` に保存し、SHA-256を照合します。取得前に[第三者資料とライセンス](THIRD_PARTY_NOTICES.md)を確認してください。比較用のGambatteは任意です。[ゲーム互換性試験](docs/phase13.md)に設定方法があります。
 
-各コマンドの依存関係と移行手順は[Python依存の解消計画](docs/python-removal.md)にまとめています。
+Python依存を解消した[移行手順](docs/python-removal.md)と[検証結果](docs/python-migration.md)を参照してください。
 
 ### 画面なしで入力を再生する
 
@@ -98,6 +98,6 @@ CPUは単一の `clk_i` を使い、`ce_t_i` が有効な立ち上がりを1T、
 | 対象 | ライセンス |
 |---|---|
 | `rtl/` のSystemVerilog設計（CPU・周辺回路） | [CERN Open Hardware Licence Version 2 – Weakly Reciprocal](LICENSES/CERN-OHL-W-2.0.txt) |
-| `sim/`、`tb/`（テスト用SystemVerilogを含む）、`Makefile`、`check.py` | [MIT License](LICENSES/MIT.txt) |
+| `sim/`、`tb/`（テスト用SystemVerilogを含む）、`Makefile` | [MIT License](LICENSES/MIT.txt) |
 
 独自の文書には現時点で公開ライセンスを指定していません。第三者の命令データ、ツール、ROMにはそれぞれの条件が適用されます。詳細は[第三者資料とライセンス](THIRD_PARTY_NOTICES.md)を参照してください。

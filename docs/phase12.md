@@ -2,7 +2,7 @@
 
 ## 起動
 
-Verilator、C++17、Python 3、SDL2開発環境が必要。Ubuntuではlibsdl2-devを使用できる。リポジトリ直下で以下を実行する。
+Verilator、C++17、SDL2開発環境が必要。Ubuntuではlibsdl2-devを使用できる。リポジトリ直下で以下を実行する。
 
 ```sh
 make sim
