@@ -168,8 +168,6 @@ build/dmg_sim: $(DMG_RTL) sim/main.cpp sim/cartridge.hpp sim/display.hpp Makefil
 
 .PHONY: test-screen
 test: test-screen
-test-screen: sim
-	python3 tb/test_screen.py
 
 .PHONY: fetch-game test-game
 fetch-game:
@@ -185,3 +183,13 @@ build/opcodes: tb/opcodes.cpp Makefile
 .PHONY: test-table
 test-table: build/opcodes
 	sh tb/test_table.sh
+
+test-screen: sim build/test_screen
+	build/test_screen generate
+	set -e; for name in unsigned background objects tall dma; do \
+		build/dmg_sim build/$$name.gb --headless --frames 3 --bmp build/$$name.bmp; \
+	done
+	build/test_screen verify
+build/test_screen: tb/test_screen.cpp Makefile
+	mkdir -p build
+	$(CXX) $(HOST_CXXFLAGS) $(SDL_FLAGS) $< $(SDL_LIBS) -o $@
