@@ -78,4 +78,11 @@ CPUは単一の `clk_i` を使い、`ce_t_i` が有効な立ち上がりを1T、
 
 ## ライセンス
 
-このプロジェクト独自のコードと文書には、現時点で公開ライセンスを指定していません。外部データ、ツール、ROMにはそれぞれの条件が適用されます。[第三者資料とライセンス](THIRD_PARTY_NOTICES.md)を参照してください。
+本プロジェクトでは、ハードウェア設計に **CERN-OHL-W-2.0**、シミュレータと検証・ビルド用コードに **MIT License** を適用します。
+
+| 対象 | ライセンス |
+|---|---|
+| `rtl/` のSystemVerilog設計（CPU・周辺回路） | [CERN Open Hardware Licence Version 2 – Weakly Reciprocal](LICENSES/CERN-OHL-W-2.0.txt) |
+| `sim/`、`tb/`（テスト用SystemVerilogを含む）、`Makefile`、`check.py` | [MIT License](LICENSES/MIT.txt) |
+
+独自の文書には現時点で公開ライセンスを指定していません。第三者の命令データ、ツール、ROMにはそれぞれの条件が適用されます。詳細は[第三者資料とライセンス](THIRD_PARTY_NOTICES.md)を参照してください。
