@@ -7,6 +7,8 @@ check:
 VERILATOR ?= verilator
 RTL := rtl/sm83_pkg.sv rtl/sm83_daa.sv rtl/sm83_alu.sv
 VFLAGS := -Wall
+# Compile generated C++ units separately. Fail if Verilator tries its Python helpers.
+VBUILD := --cc --exe --build -MAKEFLAGS "VM_PARALLEL_BUILDS=1 PYTHON3=/bin/false"
 REG_RTL := rtl/sm83_pkg.sv rtl/sm83_regfile.sv
 DEC_RTL := rtl/sm83_pkg.sv rtl/sm83_decoder.sv
 
@@ -22,7 +24,7 @@ test-alu: obj_dir/Vsm83_alu
 	./$<
 
 obj_dir/Vsm83_alu: $(RTL) tb/test.cpp tb/reference.hpp Makefile
-	+$(VERILATOR) $(VFLAGS) --top-module sm83_alu --cc --exe --build $(RTL) tb/test.cpp
+	+$(VERILATOR) $(VFLAGS) --top-module sm83_alu $(VBUILD) $(RTL) tb/test.cpp
 
 .PHONY: test-alu test-regfile
 test-regfile: obj_dir/reg0/Vsm83_regfile obj_dir/reg1/Vsm83_regfile
@@ -33,7 +35,7 @@ obj_dir/reg%/Vsm83_regfile: $(REG_RTL) tb/test_regfile.cpp tb/regfile_ref.hpp Ma
 	mkdir -p $(@D)
 	+$(VERILATOR) $(VFLAGS) --top-module sm83_regfile --Mdir $(@D) \
 		"-GSKIP_BOOT=1'b$*" -CFLAGS "-DTEST_SKIP_BOOT=$*" \
-		--cc --exe --build $(REG_RTL) $(abspath tb/test_regfile.cpp)
+		$(VBUILD) $(REG_RTL) $(abspath tb/test_regfile.cpp)
 
 .PHONY: test-decoder
 test-decoder: obj_dir/decoder/Vsm83_decoder
@@ -42,7 +44,7 @@ test-decoder: obj_dir/decoder/Vsm83_decoder
 obj_dir/decoder/Vsm83_decoder: $(DEC_RTL) tb/test_decoder.cpp Makefile
 	mkdir -p $(@D)
 	+$(VERILATOR) $(VFLAGS) --top-module sm83_decoder --Mdir $(@D) \
-		--cc --exe --build $(DEC_RTL) $(abspath tb/test_decoder.cpp)
+		$(VBUILD) $(DEC_RTL) $(abspath tb/test_decoder.cpp)
 
 BUS_RTL := rtl/sm83_pkg.sv rtl/sm83_bus.sv
 .PHONY: lint-bus test-bus
@@ -55,7 +57,7 @@ test-bus: obj_dir/bus/Vsm83_bus
 obj_dir/bus/Vsm83_bus: $(BUS_RTL) tb/test_bus.cpp Makefile
 	mkdir -p $(@D)
 	+$(VERILATOR) $(VFLAGS) --top-module sm83_bus --Mdir $(@D) \
-		--cc --exe --build $(BUS_RTL) $(abspath tb/test_bus.cpp)
+		$(VBUILD) $(BUS_RTL) $(abspath tb/test_bus.cpp)
 
 SEQUENCER_RTL := rtl/sm83_pkg.sv rtl/sm83_sequencer.sv
 .PHONY: lint-sequencer test-sequencer
@@ -68,7 +70,7 @@ test-sequencer: obj_dir/sequencer/Vsm83_sequencer
 obj_dir/sequencer/Vsm83_sequencer: $(SEQUENCER_RTL) tb/test_sequencer.cpp Makefile
 	mkdir -p $(@D)
 	+$(VERILATOR) $(VFLAGS) --top-module sm83_sequencer --Mdir $(@D) \
-		--cc --exe --build $(SEQUENCER_RTL) $(abspath tb/test_sequencer.cpp)
+		$(VBUILD) $(SEQUENCER_RTL) $(abspath tb/test_sequencer.cpp)
 
 IRQ_RTL := rtl/sm83_pkg.sv rtl/sm83_irq.sv
 .PHONY: lint-irq test-irq
@@ -81,7 +83,7 @@ test-irq: obj_dir/irq/Vsm83_irq
 obj_dir/irq/Vsm83_irq: $(IRQ_RTL) tb/test_irq.cpp Makefile
 	mkdir -p $(@D)
 	+$(VERILATOR) $(VFLAGS) --top-module sm83_irq --Mdir $(@D) \
-		--cc --exe --build $(IRQ_RTL) $(abspath tb/test_irq.cpp)
+		$(VBUILD) $(IRQ_RTL) $(abspath tb/test_irq.cpp)
 
 CPU_RTL := rtl/sm83_pkg.sv $(filter-out rtl/sm83_pkg.sv,$(wildcard rtl/sm83*.sv))
 .PHONY: lint-cpu test-cpu
@@ -94,7 +96,7 @@ test-cpu: obj_dir/cpu/Vcpu_top
 obj_dir/cpu/Vcpu_top: $(CPU_RTL) tb/cpu_top.sv tb/test_cpu.cpp tb/cpu.hpp tb/reference.hpp Makefile
 	mkdir -p $(@D)
 	+$(VERILATOR) $(VFLAGS) --assert --top-module cpu_top --Mdir $(@D) \
-		--cc --exe --build $(CPU_RTL) tb/cpu_top.sv $(abspath tb/test_cpu.cpp)
+		$(VBUILD) $(CPU_RTL) tb/cpu_top.sv $(abspath tb/test_cpu.cpp)
 
 ROM_DIR := build/roms
 MTS := $(ROM_DIR)/mts-20240926-1737-443f6e1/acceptance
@@ -110,7 +112,7 @@ test-rom: obj_dir/rom/Vcpu_top
 obj_dir/rom/Vcpu_top: $(CPU_RTL) tb/cpu_top.sv tb/rom.cpp tb/cpu.hpp Makefile
 	mkdir -p $(@D)
 	+$(VERILATOR) $(VFLAGS) --assert --top-module cpu_top --Mdir $(@D) \
-		--cc --exe --build $(CPU_RTL) tb/cpu_top.sv $(abspath tb/rom.cpp)
+		$(VBUILD) $(CPU_RTL) tb/cpu_top.sv $(abspath tb/rom.cpp)
 
 # Prefer the system SDK. A locally extracted Ubuntu SDK also works.
 ifneq ($(wildcard build/sdl/usr/include/SDL2/SDL.h),)
@@ -140,7 +142,7 @@ test-mmu: obj_dir/mmu/Vdmg_mmu
 obj_dir/mmu/Vdmg_mmu: $(MMU_RTL) tb/test_mmu.cpp Makefile
 	mkdir -p $(@D)
 	+$(VERILATOR) $(VFLAGS) --assert --top-module dmg_mmu --Mdir $(@D) \
-		--cc --exe --build $(MMU_RTL) $(abspath tb/test_mmu.cpp)
+		$(VBUILD) $(MMU_RTL) $(abspath tb/test_mmu.cpp)
 
 .PHONY: test-cart
 test: test-cart
@@ -160,7 +162,7 @@ build/dmg_sim: $(DMG_RTL) sim/main.cpp sim/cartridge.hpp sim/display.hpp Makefil
 	mkdir -p build obj_dir/dmg
 	+$(VERILATOR) $(VFLAGS) --assert --top-module dmg --Mdir obj_dir/dmg \
 		-CFLAGS "-std=c++17 $(SDL_FLAGS)" -LDFLAGS "$(SDL_LIBS)" \
-		--cc --exe --build $(DMG_RTL) $(abspath sim/main.cpp) -o $(abspath $@)
+		$(VBUILD) $(DMG_RTL) $(abspath sim/main.cpp) -o $(abspath $@)
 
 .PHONY: test-screen
 test: test-screen

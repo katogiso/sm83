@@ -20,3 +20,7 @@
 | デコーダ出力 | `a192599596cd75e4d6c7832d4e6a876ed3601a136867b0ef0510bd4d9d5db724` |
 | SM83のゲーム映像 | `bce995923ae2064d2436f3cf24cc845cd28616c893dcf84ed7bf26d578e67fbd` |
 | Gambatteのゲーム映像 | `99ce3daba42d60f5a397b813f55e776a4a86d819d2cc4eb85fa59eb9a4e93dfd` |
+
+## 2. Verilatorのビルド
+
+全ターゲットから生成Makefileに `VM_PARALLEL_BUILDS=1 PYTHON3=/bin/false` を渡し、C++を個別コンパイルする。Verilator 5.020で全実行ファイルを新規生成し、結合用スクリプトの起動なし、全テストの合格行、デコーダ出力、ROM試験12本の終了時点とレジスタ、画像・映像のハッシュが移行前と一致することを確認した。他のVerilator版は未検証。
