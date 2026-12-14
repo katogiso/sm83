@@ -172,10 +172,6 @@ test: test-screen
 .PHONY: fetch-game test-game
 fetch-game:
 	sh tb/rom_files.sh fetch game
-test-game: sim
-	sh tb/rom_files.sh verify game
-	python3 -B tb/test_game.py $(if $(GAMBATTE),--gambatte "$(GAMBATTE)")
-
 HOST_CXXFLAGS := -std=c++17 -Wall -Wextra -O2
 build/opcodes: tb/opcodes.cpp Makefile
 	mkdir -p build
@@ -194,3 +190,21 @@ test-screen: sim build/test_screen
 build/test_screen: tb/test_screen.cpp Makefile
 	mkdir -p build
 	$(CXX) $(HOST_CXXFLAGS) $(SDL_FLAGS) $< $(SDL_LIBS) -o $@
+
+test-game: sim build/test_game $(if $(GAMBATTE),build/gambatte)
+	sh tb/rom_files.sh verify game
+	build/test_game generate
+	build/dmg_sim $(ROM_DIR)/2048.gb --headless --frames 210 \
+		--input build/game.keys --video build/game.raw --bmp build/game.bmp
+	build/test_game SM83 build/game.raw
+ifneq ($(strip $(GAMBATTE)),)
+	build/gambatte "$(GAMBATTE)"
+	build/test_game Gambatte build/gambatte.raw
+endif
+
+build/test_game: tb/test_game.cpp Makefile
+	mkdir -p build
+	$(CXX) $(HOST_CXXFLAGS) $< -o $@
+build/gambatte: tb/gambatte.cpp Makefile
+	mkdir -p build
+	$(CXX) $(HOST_CXXFLAGS) $< -ldl -o $@
