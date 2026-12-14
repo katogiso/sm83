@@ -2,3 +2,15 @@ obj_dir/
 build/
 *.fst
 *.vcd
+
+# Local cartridges, boot ROMs, saves and simulator captures
+*.[gG][bB]
+*.[gG][bB][cC]
+*.[sS][gG][bB]
+*.[rR][oO][mM]
+*.[sS][aA][vV]
+*.[bB][iI][nN]
+*.bmp
+*.raw
+*.keys
+__pycache__/
