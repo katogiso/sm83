@@ -2,26 +2,39 @@
 
 初代ゲームボーイ（DMG）の通常速度を対象とした、SystemVerilog製のSM83互換CPUです。CPU単体で命令とバス動作を検証できます。周辺回路を含む構成では、VerilatorでRTLを実行し、SDL2のウィンドウに160×144画素の画面を表示してキーボードで操作できます。
 
-## ビルドして起動する
+## ビルド済みのシミュレータを使う
 
-Ubuntu 24.04、Verilator 5.020、g++ 13.3.0で動作を確認しています。LinuxでのビルドにはGNU Make、C++17、Python 3、Verilator、SDL2の開発用ファイルが必要です。外部ROMの取得にはcurlを使います。
+**ゲームの実行にPythonは不要です。** `build/dmg_sim` があれば、SDL2などの実行時ライブラリと、利用権のあるROMを用意してリポジトリ直下から起動します。UbuntuのSDL2実行時パッケージは `libsdl2-2.0-0` です。
+
+```sh
+./build/dmg_sim /path/to/game.gb
+```
+
+ROM専用とMBC1に対応します。**セーブRAMの内容は終了時に失われます。**
+
+## ソースからビルドする
+
+Ubuntu 24.04、Verilator 5.020、g++ 13.3.0で動作を確認しています。実行ファイルはGitに含まれないため、初回はGNU Make、C++17コンパイラ、Verilator、SDL2開発環境を用意し、リポジトリ直下でビルドします。
 
 ```sh
 sudo apt update
-sudo apt install build-essential python3 verilator libsdl2-dev curl
+sudo apt install build-essential verilator libsdl2-dev
+make sim
 ```
 
-リポジトリ直下で次のコマンドを実行します。初回は検証用の公開ゲーム [2048-gb](https://github.com/wyattferguson/2048-gb) を取得します。ゲームのファイルはリポジトリに含めていません。
+`make sim` はこのリポジトリのPythonスクリプトを使いません。ただし、Ubuntu版Verilator 5.020はPython 3に依存し、標準ビルドで `verilator_includer` をPythonで実行します。上のインストール手順では依存パッケージとして入ります。
+
+## 公開ゲームで試す
+
+手元にROMがない場合は、別途 [2048-gb](https://github.com/wyattferguson/2048-gb) を取得できます。取得にはPython 3とcurlを使います。取得後は最後のコマンドだけで起動できます。
 
 ```sh
-make sim
+sudo apt install python3 curl
 make fetch-game
 ./build/dmg_sim build/roms/2048.gb
 ```
 
 **Enterでゲームを開始し、矢印キーでタイルを動かします。** 画面の初期サイズは640×576です。X11を指定する場合は実行コマンドの先頭に `SDL_VIDEODRIVER=x11` を付けます。
-
-手元に利用権のあるROMがあれば、取得手順を省いて `./build/dmg_sim /path/to/game.gb` で起動できます。ROM専用とMBC1に対応します。**セーブRAMの内容は終了時に失われます。**
 
 | キー | 操作 |
 |---|---|
@@ -34,7 +47,7 @@ make fetch-game
 
 ## 検証する
 
-`make check` は命令表の整合性とツールのバージョンを確認します。通常の回帰試験は外部ROMやディスプレイがなくても実行できます。
+`make check` は命令表の整合性とツールのバージョンを確認します。通常の回帰試験は外部ROMやディスプレイがなくても実行できます。以下のうち `make check` と `make test` ではPython 3の標準ライブラリを使います。pipでの追加インストールは不要です。
 
 ```sh
 make check
@@ -49,7 +62,9 @@ make test
 | Blargg 2本とMooneye 10本を簡易周辺モデルで実行 | `make fetch-roms` 後に `make test-rom` |
 | 2048の起動、入力、移動、合体をRTLの周辺回路込みで検証 | `make fetch-game` 後に `make test-game` |
 
-外部ROMは `build/roms/` に保存し、SHA-256を照合します。取得前に[第三者資料とライセンス](THIRD_PARTY_NOTICES.md)を確認してください。比較用のGambatteは任意です。[ゲーム互換性試験](docs/phase13.md)に設定方法があります。
+外部ROMの取得とハッシュ照合にもPython 3を使います。ROMは `build/roms/` に保存し、SHA-256を照合します。取得前に[第三者資料とライセンス](THIRD_PARTY_NOTICES.md)を確認してください。比較用のGambatteは任意です。[ゲーム互換性試験](docs/phase13.md)に設定方法があります。
+
+各コマンドの依存関係と移行手順は[Python依存の解消計画](docs/python-removal.md)にまとめています。
 
 ### 画面なしで入力を再生する
 
