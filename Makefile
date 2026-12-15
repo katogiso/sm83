@@ -129,7 +129,7 @@ endif
 test: test-display
 test-display: build/test_display
 	SDL_VIDEODRIVER=dummy $<
-build/test_display: tb/test_display.cpp sim/display.hpp Makefile
+build/test_display: tb/test_display.cpp sim/display.hpp sim/debugger.hpp Makefile
 	mkdir -p build
 	$(CXX) -std=c++17 -Wall -Wextra -Isim $(SDL_FLAGS) $< $(SDL_LIBS) -o $@
 
@@ -159,12 +159,13 @@ DMG_RTL := $(CPU_RTL) $(MMU_RTL) rtl/dmg.sv
 lint: lint-dmg
 lint-dmg:
 	$(VERILATOR) $(VFLAGS) --lint-only --top-module dmg $(DMG_RTL)
+	$(VERILATOR) $(VFLAGS) --lint-only --top-module sim_top $(DMG_RTL) sim/sim_top.sv
 sim: build/dmg_sim
-build/dmg_sim: $(DMG_RTL) sim/main.cpp sim/cartridge.hpp sim/display.hpp Makefile
-	mkdir -p build obj_dir/dmg
-	+$(VERILATOR) $(VFLAGS) --assert --top-module dmg --Mdir obj_dir/dmg \
+build/dmg_sim: $(DMG_RTL) sim/sim_top.sv sim/debugger.hpp sim/main.cpp sim/cartridge.hpp sim/display.hpp Makefile
+	mkdir -p build obj_dir/sim
+	+$(VERILATOR) $(VFLAGS) --assert --top-module sim_top --Mdir obj_dir/sim \
 		-CFLAGS "-std=c++17 $(SDL_FLAGS)" -LDFLAGS "$(SDL_LIBS)" \
-		$(VBUILD) $(DMG_RTL) $(abspath sim/main.cpp) -o $(abspath $@)
+		$(VBUILD) $(DMG_RTL) sim/sim_top.sv $(abspath sim/main.cpp) -o $(abspath $@)
 
 .PHONY: test-screen
 test: test-screen
@@ -208,3 +209,8 @@ build/test_game: tb/test_game.cpp Makefile
 build/gambatte: tb/gambatte.cpp Makefile
 	mkdir -p build
 	$(CXX) $(HOST_CXXFLAGS) $< -ldl -o $@
+
+.PHONY: test-debug
+test: test-debug
+test-debug: sim test-display
+	sh tb/test_debug.sh

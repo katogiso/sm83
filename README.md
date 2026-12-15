@@ -46,8 +46,33 @@ make fetch-game
 | Z / X | A / B |
 | Enter / 右Shift | Start / Select |
 | Space | 一時停止・再開 |
-| N | 停止中に1フレーム分（70,224T）進める |
+| N | 一時停止中に次のフレーム境界まで進める |
+| F1 | CPUデバッガを開く・閉じる |
+| S | デバッガを表示して一時停止中に次の命令完了まで進める |
 | Esc | 終了 |
+
+## CPUレジスタを見る
+
+通常のプレイ中に **F1** を押すと、別ウィンドウにCPUの状態を表示します。リセット直後のPC（0100）から調べる場合は、次のコマンドで一時停止した状態から開始します。
+
+```sh
+make sim
+./build/dmg_sim build/roms/2048.gb --debug
+```
+
+![2048-gb実行中のCPUデバッガ。PCは01C6、SPはDFFB、CPUはHALT待機中](docs/images/debugger.png)
+
+**Space** で実行と一時停止を切り替え、**S** で次の命令完了まで、**N** で次のフレーム境界まで進めます。HALT・STOP待機中の **S** は4T進めます。デバッガだけを閉じても一時停止は解除されません。
+
+レジスタは16進数で、AF・BC・DE・HLは上位と下位の8ビットを分けて表示します。Z・N・H・Cはフラグ、IMEは割り込み許可、FRAMEは完了フレーム数、Tはフレーム内の経過クロック数です。実行中はフレームごとに更新します。`--frames` 指定時は自動で実行を開始します。
+
+画面を開かずに10ステップ後のレジスタと累計T数を端末に出力することもできます。
+
+```sh
+./build/dmg_sim build/roms/2048.gb --headless --steps 10
+```
+
+レジスタの読み出しは [シミュレーション専用トップ](sim/sim_top.sv) で行います。FPGAの合成には従来どおり `rtl/` を使います。[検証記録](docs/phase14.md)も参照してください。
 
 ## 検証する
 
@@ -79,7 +104,7 @@ Python依存を解消した[移行手順](docs/python-removal.md)と[検証結�
   --input build/game.keys --bmp build/replay.bmp
 ```
 
-`--video build/replay.raw` も指定すると、全フレームの階調値を1画素1バイトで記録します。入力・保存・ヘッドレス実行には `--frames` が必要です。
+`--video build/replay.raw` も指定すると、全フレームの階調値を1画素1バイトで記録します。入力再生・映像保存には `--frames` が必要です。`--steps` との併用はできません。
 
 ## 設計を読む
 

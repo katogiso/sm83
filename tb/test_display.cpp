@@ -22,7 +22,23 @@ int main() {
     key(SDLK_z); key(SDLK_LEFT); key(SDLK_SPACE); key(SDLK_n);
     display.poll();
     assert(display.keys == 0x12 && display.paused && display.step);
-    key(SDLK_z, SDL_KEYUP); key(SDLK_ESCAPE);
+    display.step = false;
+    key(SDLK_F1); key(SDLK_s);
+    display.poll();
+    assert(display.debug && display.instruction && !display.step);
+    struct Registers {
+        unsigned af=0x01b0, bc=0x0013, de=0x00d8, hl=0x014d, pc=0x100, sp=0xfffe;
+        bool ime=false, locked_o=false, stopped_o=false, halted_o=false;
+    } cpu;
+    display.debug->draw(cpu,true,0,0);
+    SDL_Event close{};
+    close.type = SDL_WINDOWEVENT;
+    close.window.event = SDL_WINDOWEVENT_CLOSE;
+    close.window.windowID = display.debug->id();
+    assert(SDL_PushEvent(&close) == 1);
+    display.poll();
+    assert(!display.debug && display.running);
+    key(SDLK_LEFT); key(SDLK_z); key(SDLK_z, SDL_KEYUP); key(SDLK_ESCAPE);
     display.poll();
     assert(display.keys == 2 && !display.running);
     std::printf("PASS display driver=%s\n",SDL_GetCurrentVideoDriver());

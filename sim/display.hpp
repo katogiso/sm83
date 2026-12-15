@@ -1,5 +1,6 @@
 #pragma once
 #include <SDL.h>
+#include "debugger.hpp"
 #include <array>
 #include <cstdint>
 #include <memory>
@@ -20,6 +21,12 @@ class Display {
     std::unique_ptr<SDL_Texture, decltype(&SDL_DestroyTexture)> texture{nullptr, SDL_DestroyTexture};
     std::array<uint32_t,width * height> pixels{};
 public:
+    std::unique_ptr<Debugger> debug;
+    bool instruction = false;
+    void toggle_debug() {
+        if (debug) debug.reset();
+        else debug = std::make_unique<Debugger>(window.get());
+    }
     bool running = true, paused = false, step = false;
     uint8_t keys = 0; // active high: Start, Select, B, A, Down, Up, Left, Right
     Display() {
@@ -37,12 +44,18 @@ public:
         SDL_Event e;
         while (SDL_PollEvent(&e)) {
             if (e.type == SDL_QUIT) running = false;
+            if (e.type == SDL_WINDOWEVENT && e.window.event == SDL_WINDOWEVENT_CLOSE) {
+                if (debug && e.window.windowID == debug->id()) debug.reset();
+                else if (e.window.windowID == SDL_GetWindowID(window.get())) running = false;
+            }
             if (e.type == SDL_WINDOWEVENT && e.window.event == SDL_WINDOWEVENT_FOCUS_LOST) keys = 0;
             if (e.type != SDL_KEYDOWN && e.type != SDL_KEYUP) continue;
             bool down = e.type == SDL_KEYDOWN;
             auto key = e.key.keysym.sym;
             if (down && !e.key.repeat) {
                 if (key == SDLK_ESCAPE) running = false;
+                if (key == SDLK_F1) toggle_debug();
+                if (key == SDLK_s && paused && debug) instruction = true;
                 if (key == SDLK_SPACE) paused = !paused;
                 if (key == SDLK_n && paused) step = true;
             }
