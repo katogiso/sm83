@@ -1,4 +1,5 @@
 #include "display.hpp"
+#include "startup.hpp"
 #include <cstdio>
 #include <cassert>
 
@@ -11,6 +12,13 @@ void key(SDL_Keycode code, Uint32 type = SDL_KEYDOWN) {
 int main() {
     dmg::Display display;
     dmg::Frame frame{};
+    assert(dmg::startup_frame(0) == frame);
+    auto centered = dmg::startup_frame(1640);
+    assert(centered == dmg::startup_frame(2399));
+    assert(centered[62*160+17] == 3 && centered[62*160+21] == 0);
+    const auto moving = dmg::startup_frame(640);
+    assert(std::equal(moving.begin()+12*160,moving.begin()+32*160,centered.begin()+62*160));
+    display.draw(centered, "build/startup.bmp");
     for (int y=0; y<144; ++y)
         for (int x=0; x<160; ++x) frame[y*160+x] = (x/40 + y/36) % 4;
     display.draw(frame, "build/display.bmp");

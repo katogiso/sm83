@@ -1,5 +1,6 @@
 #include "Vsim_top.h"
 #include "display.hpp"
+#include "startup.hpp"
 #include "cartridge.hpp"
 #include <chrono>
 #include <thread>
@@ -10,12 +11,12 @@
 int main(int argc, char** argv) try {
     using namespace dmg;
     if (argc < 2) {
-        std::fprintf(stderr,"usage: %s game.gb [--debug] [--steps N | --frames N] [--bmp output.bmp] [--headless] [--input keys.bin] [--video shades.bin]\n",argv[0]);
+        std::fprintf(stderr,"usage: %s game.gb [--debug] [--no-logo] [--steps N | --frames N] [--bmp output.bmp] [--headless] [--input keys.bin] [--video shades.bin]\n",argv[0]);
         return 2;
     }
     int limit = 0;
     int steps = 0;
-    bool debug = false;
+    bool debug = false, show_logo = true;
     std::ifstream replay;
     const char* input_path = nullptr;
     std::string video_path;
@@ -32,6 +33,7 @@ int main(int argc, char** argv) try {
             if (!replay) throw std::runtime_error("Cannot open input replay");
         } else if (option == "--video" && i+1 < argc) video_path = argv[++i];
         else if (option == "--debug") debug = true;
+        else if (option == "--no-logo") show_logo = false;
         else if (option == "--steps" && i+1 < argc) {
             steps = std::stoi(argv[++i]);
             if (steps < 1) throw std::runtime_error("Expected a positive step count");
@@ -66,6 +68,7 @@ int main(int argc, char** argv) try {
         video.open(video_path, std::ios::binary);
     }
     Display display;
+    if (show_logo && !debug && !limit && !steps) startup(display);
     if (debug) {
         display.toggle_debug();
         display.paused = !limit;
