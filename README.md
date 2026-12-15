@@ -2,9 +2,13 @@
 
 初代ゲームボーイ（DMG）の通常速度を対象とした、SystemVerilog製のSM83互換CPUです。CPU単体で命令とバス動作を検証できます。周辺回路を含む構成では、VerilatorでRTLを実行し、SDL2のウィンドウに160×144画素の画面を表示してキーボードで操作できます。
 
-![SM83シミュレータで2048-gbを6手進めた盤面。スコアは4。](docs/images/2048-gb.png)
+| 起動ロゴ | ゲーム画面 |
+|:---:|:---:|
+| ![Usogiutokaのドット文字が画面上端から中央まで降りてくる起動アニメーション](docs/images/usogiutoka.gif) | ![2048-gbを6手進めた盤面。スコアは4。](docs/images/2048-gb.png) |
 
-[2048-gb](https://github.com/wyattferguson/2048-gb) の実行画面（© 2025 Wyatt Ferguson、[MIT](docs/licenses/2048-gb.txt)）。[ゲームを起動する手順](#公開ゲームで試す)
+[ゲームを起動する](#公開ゲームで試す) · [CPUデバッガの画面を見る](#cpuレジスタを見る)
+
+ゲーム画面は [2048-gb](https://github.com/wyattferguson/2048-gb)（© 2025 Wyatt Ferguson、[MIT](docs/licenses/2048-gb.txt)）の実行例です。
 
 ## ビルド済みのシミュレータを使う
 
@@ -16,7 +20,7 @@
 
 ROM専用とMBC1に対応します。**セーブRAMの内容は終了時に失われます。**
 
-通常起動では、オリジナルのドット文字「Usogiutoka」が上から降りてきます。[起動アニメーションを見る](docs/images/usogiutoka.gif)。すぐにゲームを始めるには `--no-logo` を付けてください。デバッグ起動とフレーム数・ステップ数を指定した実行では自動的に省略します。
+通常起動では「Usogiutoka」のロゴを約2.4秒表示します。すぐにゲームを始めるには `--no-logo` を付けてください。デバッグ起動とフレーム数・ステップ数を指定した実行では自動的に省略します。
 
 ## ソースからビルドする
 
@@ -62,7 +66,11 @@ make sim
 ./build/dmg_sim build/roms/2048.gb --debug
 ```
 
-![2048-gb実行中のCPUデバッガ。PCは01C6、SPはDFFB、CPUはHALT待機中](docs/images/debugger.png)
+| リセット直後に一時停止 | 2048-gb実行中のHALT待機 |
+|:---:|:---:|
+| ![デバッガがPAUSEDで停止し、PCは0100、SPはFFFE、IMEは0](docs/images/debugger-reset.png) | ![シミュレータはRUNNING、CPUはHALT待機中。PCは01C6、SPはDFFB、IMEは1](docs/images/debugger.png) |
+
+右の画面では、シミュレータは動作中（RUNNING）で、CPUは割り込みを待っています（HALT）。
 
 **Space** で実行と一時停止を切り替え、**S** で次の命令完了まで、**N** で次のフレーム境界まで進めます。HALT・STOP待機中の **S** は4T進めます。デバッガだけを閉じても一時停止は解除されません。
 
